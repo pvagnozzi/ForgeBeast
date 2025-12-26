@@ -1,0 +1,295 @@
+# ============================================================================
+# GitHub Actions CI/CD Workflow for DevBuddy
+# Description: Automated build, test, code quality, and security checks
+# Author: Piergiorgio Vagnozzi
+# Created: December 5, 2025
+#
+# Copyright (c) 2025 Piergiorgio Vagnozzi. All rights reserved.
+# Licensed under the MIT License.
+# ============================================================================
+
+name: CI/CD
+
+on:
+  push:
+    branches: [ main, dev ]
+  pull_request:
+    branches: [ main, dev ]
+  workflow_dispatch:
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  PYTHON_VERSION: '3.11'
+  SOLUTION_FILE: 'DevBuddy.sln'
+  BUILD_CONFIGURATION: Release
+
+jobs:
+  # ============================================================================
+  # Build Job
+  # ============================================================================
+  build:
+    name: Build and Test
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0  # Full history for SonarCloud
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ env.PYTHON_VERSION }}
+
+    - name: Restore NuGet packages
+      run: dotnet restore ${{ env.SOLUTION_FILE }}
+
+    - name: Build solution
+      run: dotnet build ${{ env.SOLUTION_FILE }} --configuration ${{ env.BUILD_CONFIGURATION }} --no-restore /p:TreatWarningsAsErrors=true
+
+    - name: Run unit tests
+      run: |
+        dotnet test ${{ env.SOLUTION_FILE }} `
+          --configuration ${{ env.BUILD_CONFIGURATION }} `
+          --no-build `
+          --filter "FullyQualifiedName~Tests.Unit" `
+          --logger "trx;LogFileName=unit-tests.trx" `
+          --collect:"XPlat Code Coverage" `
+          -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+
+    - name: Run integration tests
+      run: |
+        dotnet test ${{ env.SOLUTION_FILE }} `
+          --configuration ${{ env.BUILD_CONFIGURATION }} `
+          --no-build `
+          --filter "FullyQualifiedName~Tests.Integration" `
+          --logger "trx;LogFileName=integration-tests.trx" `
+          --collect:"XPlat Code Coverage" `
+          -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+
+    - name: Upload test results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: test-results
+        path: '**/TestResults/*.trx'
+
+    - name: Upload coverage reports
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: coverage-reports
+        path: '**/TestResults/**/coverage.opencover.xml'
+
+  # ============================================================================
+  # Code Quality Job
+  # ============================================================================
+  code-quality:
+    name: Code Quality Analysis
+    runs-on: windows-latest
+    needs: build
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+
+    - name: Setup Java (for SonarCloud)
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '17'
+
+    - name: Install SonarCloud scanner
+      run: dotnet tool install --global dotnet-sonarscanner
+
+    - name: Download coverage reports
+      uses: actions/download-artifact@v4
+      with:
+        name: coverage-reports
+        path: ./coverage
+
+    - name: Begin SonarCloud analysis
+      env:
+        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      run: |
+        dotnet sonarscanner begin `
+          /k:"devbuddy" `
+          /o:"your-org" `
+          /d:sonar.token="${{ secrets.SONAR_TOKEN }}" `
+          /d:sonar.host.url="https://sonarcloud.io" `
+          /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml" `
+          /d:sonar.coverage.exclusions="**/*.Tests.*/**,**/Program.cs"
+
+    - name: Build for SonarCloud
+      run: dotnet build ${{ env.SOLUTION_FILE }} --configuration ${{ env.BUILD_CONFIGURATION }}
+
+    - name: End SonarCloud analysis
+      env:
+        SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: dotnet sonarscanner end /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+
+    - name: Run code formatting check
+      run: dotnet format ${{ env.SOLUTION_FILE }} --verify-no-changes --verbosity diagnostic
+
+  # ============================================================================
+  # Security Scan Job
+  # ============================================================================
+  security:
+    name: Security Scan
+    runs-on: windows-latest
+    needs: build
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+
+    - name: Restore packages
+      run: dotnet restore ${{ env.SOLUTION_FILE }}
+
+    - name: Check for vulnerable packages
+      run: dotnet list package --vulnerable --include-transitive
+
+    - name: Run Snyk security scan
+      uses: snyk/actions/dotnet@master
+      continue-on-error: true
+      env:
+        SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+      with:
+        args: --severity-threshold=high
+
+    - name: Upload Snyk results
+      uses: github/codeql-action/upload-sarif@v3
+      if: always()
+      with:
+        sarif_file: snyk.sarif
+
+  # ============================================================================
+  # Code Coverage Job
+  # ============================================================================
+  coverage:
+    name: Code Coverage Report
+    runs-on: windows-latest
+    needs: build
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Download coverage reports
+      uses: actions/download-artifact@v4
+      with:
+        name: coverage-reports
+        path: ./coverage
+
+    - name: Install ReportGenerator
+      run: dotnet tool install --global dotnet-reportgenerator-globaltool
+
+    - name: Generate coverage report
+      run: |
+        reportgenerator `
+          -reports:"coverage/**/coverage.opencover.xml" `
+          -targetdir:"coverage/report" `
+          -reporttypes:"HtmlInline_AzurePipelines;Cobertura;Badges" `
+          -assemblyfilters:"-*.Tests.*"
+
+    - name: Upload coverage report
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-report
+        path: coverage/report
+
+    - name: Check coverage threshold
+      run: |
+        $coverage = [xml](Get-Content coverage/report/Cobertura.xml)
+        $lineRate = [double]$coverage.coverage.'line-rate' * 100
+        Write-Host "Code coverage: $lineRate%"
+        if ($lineRate -lt 80) {
+          Write-Error "Code coverage ($lineRate%) is below minimum threshold (80%)"
+          exit 1
+        }
+
+  # ============================================================================
+  # Package Job (only on main/dev)
+  # ============================================================================
+  package:
+    name: Create Release Packages
+    runs-on: windows-latest
+    needs: [build, code-quality, security, coverage]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ env.DOTNET_VERSION }}
+
+    - name: Publish CLI (Windows x64)
+      run: |
+        dotnet publish src/frontend/cli/DevBuddy.CLI/DevBuddy.CLI.csproj `
+          --configuration ${{ env.BUILD_CONFIGURATION }} `
+          --runtime win-x64 `
+          --self-contained true `
+          --output ./publish/cli-win-x64 `
+          /p:PublishSingleFile=true `
+          /p:IncludeNativeLibrariesForSelfExtract=true
+
+    - name: Publish Blazor UI
+      run: |
+        dotnet publish src/frontend/gui/DevBuddy.GUI.Blazor/DevBuddy.GUI.Blazor.csproj `
+          --configuration ${{ env.BUILD_CONFIGURATION }} `
+          --output ./publish/blazor
+
+    - name: Create NuGet packages
+      run: |
+        dotnet pack src/shared/DevBuddy.Shared.Plugin/DevBuddy.Shared.Plugin.csproj `
+          --configuration ${{ env.BUILD_CONFIGURATION }} `
+          --output ./publish/nuget
+
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: release-packages
+        path: ./publish
+
+  # ============================================================================
+  # Summary Job
+  # ============================================================================
+  summary:
+    name: CI/CD Summary
+    runs-on: windows-latest
+    needs: [build, code-quality, security, coverage]
+    if: always()
+
+    steps:
+    - name: Generate summary
+      run: |
+        echo "## CI/CD Pipeline Results" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "| Job | Status |" >> $GITHUB_STEP_SUMMARY
+        echo "|-----|--------|" >> $GITHUB_STEP_SUMMARY
+        echo "| Build | ${{ needs.build.result }} |" >> $GITHUB_STEP_SUMMARY
+        echo "| Code Quality | ${{ needs.code-quality.result }} |" >> $GITHUB_STEP_SUMMARY
+        echo "| Security | ${{ needs.security.result }} |" >> $GITHUB_STEP_SUMMARY
+        echo "| Coverage | ${{ needs.coverage.result }} |" >> $GITHUB_STEP_SUMMARY

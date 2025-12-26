@@ -1,0 +1,234 @@
+# ============================================================================
+# File: .gitattributes
+# Description: Git attributes for consistent line endings and file handling
+# Author: Piergiorgio Vagnozzi
+# Created: December 5, 2025
+#
+# Copyright (c) 2025 Piergiorgio Vagnozzi. All rights reserved.
+# Licensed under the MIT License.
+# ============================================================================
+
+# Set default behavior to automatically normalize line endings
+* text=auto
+
+# Source code
+*.cs text diff=csharp
+*.cshtml text diff=html
+*.csx text diff=csharp
+*.razor text diff=html
+*.xaml text
+*.xml text
+*.config text
+*.props text
+*.targets text
+*.nuspec text
+
+# Scripts
+*.ps1 text eol=crlf
+*.psm1 text eol=crlf
+*.psd1 text eol=crlf
+*.ps1xml text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.sh text eol=lf
+*.bash text eol=lf
+
+# Python
+*.py text diff=python
+*.pyw text diff=python
+*.pyx text diff=python
+*.pxd text diff=python
+*.pxi text diff=python
+
+# Web files
+*.html text diff=html
+*.css text diff=css
+*.js text diff=js
+*.jsx text
+*.ts text
+*.tsx text
+*.json text
+*.vue text
+*.scss text
+*.sass text
+*.less text
+
+# Documentation
+*.md text diff=markdown
+*.txt text
+*.adoc text
+*.textile text
+*.mustache text
+*.csv text
+*.tab text
+*.tsv text
+*.coffee text
+*.sql text
+
+# Templates
+*.dot text
+*.tmpl text
+*.tpl text
+*.ejs text
+
+# Configs
+*.cnf text
+*.conf text
+*.config text
+.editorconfig text
+.gitattributes text
+.gitconfig text
+.gitignore text
+.htaccess text
+*.toml text
+*.yaml text
+*.yml text
+*.ini text
+*.cfg text
+
+# Graphics
+*.ai binary
+*.bmp binary
+*.eps binary
+*.gif binary
+*.gifv binary
+*.ico binary
+*.jng binary
+*.jp2 binary
+*.jpg binary
+*.jpeg binary
+*.jpx binary
+*.jxr binary
+*.pdf binary
+*.png binary
+*.psb binary
+*.psd binary
+*.svg text
+*.svgz binary
+*.tif binary
+*.tiff binary
+*.wbmp binary
+*.webp binary
+
+# Audio
+*.kar binary
+*.m4a binary
+*.mid binary
+*.midi binary
+*.mp3 binary
+*.ogg binary
+*.ra binary
+
+# Video
+*.3gpp binary
+*.3gp binary
+*.as binary
+*.asf binary
+*.asx binary
+*.fla binary
+*.flv binary
+*.m4v binary
+*.mng binary
+*.mov binary
+*.mp4 binary
+*.mpeg binary
+*.mpg binary
+*.ogv binary
+*.swc binary
+*.swf binary
+*.webm binary
+
+# Archives
+*.7z binary
+*.gz binary
+*.jar binary
+*.rar binary
+*.tar binary
+*.zip binary
+
+# Fonts
+*.ttf binary
+*.eot binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+
+# Executables
+*.exe binary
+*.pyc binary
+*.dll binary
+*.so binary
+*.dylib binary
+
+# RC files (on Windows you should use Windows-1252 instead of UTF-8)
+*.rc text working-tree-encoding=windows-1252
+
+# Compiled Object files
+*.slo binary
+*.lo binary
+*.o binary
+*.obj binary
+
+# Precompiled Headers
+*.gch binary
+*.pch binary
+
+# Compiled Dynamic libraries
+*.so binary
+*.dylib binary
+*.dll binary
+
+# Compiled Static libraries
+*.lai binary
+*.la binary
+*.a binary
+*.lib binary
+
+# NuGet packages
+*.nupkg binary
+*.snupkg binary
+
+# MSI packages
+*.msi binary
+*.msm binary
+*.msp binary
+*.msix binary
+*.appx binary
+*.appxbundle binary
+
+# Database files
+*.db binary
+*.sqlite binary
+*.sqlite3 binary
+
+# Certificate files
+*.pfx binary
+*.cer binary
+*.crt binary
+*.pem binary
+
+# Binary document formats
+*.doc binary
+*.docx binary
+*.xls binary
+*.xlsx binary
+*.ppt binary
+*.pptx binary
+
+# Linguist overrides for generated files
+**/obj/** linguist-generated=true
+**/bin/** linguist-generated=true
+*.Designer.cs linguist-generated=true
+*.designer.cs linguist-generated=true
+*.generated.cs linguist-generated=true
+*AssemblyInfo.cs linguist-generated=true
+*.g.cs linguist-generated=true
+*.g.i.cs linguist-generated=true
+
+# Export ignore paths
+.gitattributes export-ignore
+.gitignore export-ignore
+.github/ export-ignore
+.vscode/ export-ignore
+.editorconfig export-ignore
+*.md export-ignore

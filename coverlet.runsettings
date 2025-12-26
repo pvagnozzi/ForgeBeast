@@ -1,0 +1,79 @@
+# Coverlet Configuration
+
+# This file configures Coverlet code coverage settings for ForgeBeast project.
+# See: https://github.com/coverlet-coverage/coverlet/blob/master/Documentation/VSTestIntegration.md
+
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage">
+        <Configuration>
+          <!-- Match files using file paths -->
+          <Format>opencover</Format>
+
+          <!-- Include all assemblies by default -->
+          <Include></Include>
+
+          <!-- Exclude test assemblies and generated files -->
+          <Exclude>
+            [*.Tests.*]*
+            [*.Tests]*
+            [xunit.*]*
+            [Microsoft.*]*
+            [System.*]*
+          </Exclude>
+
+          <!-- Exclude specific files by path -->
+          <ExcludeByFile>
+            <!-- Exclude generated files -->
+            **/obj/**/*.cs
+            **/bin/**/*.cs
+            **/*.Designer.cs
+            **/*.g.cs
+            **/*.g.i.cs
+            **/Migrations/**/*.cs
+            **/Program.cs
+          </ExcludeByFile>
+
+          <!-- Exclude specific attributes -->
+          <ExcludeByAttribute>
+            Obsolete
+            GeneratedCodeAttribute
+            CompilerGeneratedAttribute
+            ExcludeFromCodeCoverageAttribute
+          </ExcludeByAttribute>
+
+          <!-- Use source link -->
+          <UseSourceLink>true</UseSourceLink>
+
+          <!-- Include test assembly in coverage -->
+          <IncludeTestAssembly>false</IncludeTestAssembly>
+
+          <!-- Deterministic report -->
+          <DeterministicReport>true</DeterministicReport>
+
+          <!-- Single hit -->
+          <SingleHit>false</SingleHit>
+
+          <!-- Skip auto-props -->
+          <SkipAutoProps>true</SkipAutoProps>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+
+  <RunConfiguration>
+    <!-- Run tests in parallel -->
+    <MaxCpuCount>0</MaxCpuCount>
+
+    <!-- Results directory -->
+    <ResultsDirectory>.\TestResults</ResultsDirectory>
+
+    <!-- Target platform -->
+    <TargetPlatform>x64</TargetPlatform>
+
+    <!-- Target framework -->
+    <TargetFrameworkVersion>net10.0</TargetFrameworkVersion>
+  </RunConfiguration>
+</RunSettings>

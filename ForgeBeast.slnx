@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/solution/">
+    <File Path=".editorconfig" />
+    <File Path=".gitattributes" />
+    <File Path=".github/copilot-instructions.md" />
+    <File Path=".gitignore" />
+    <File Path="CODE_OF_CONDUCT.md" />
+    <File Path="CONTRIBUTING.md" />
+    <File Path="coverlet.runsettings" />
+    <File Path="LICENSE" />
+  </Folder>
+  <Folder Name="/src/" />
+  <Folder Name="/test/" />
+</Solution>

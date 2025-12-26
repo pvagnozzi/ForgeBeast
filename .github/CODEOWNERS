@@ -1,0 +1,142 @@
+# Code Owners for DevBuddy Project
+
+# This file defines the individuals or teams that are responsible for code in this repository.
+# When a pull request is created, the code owners are automatically requested for review.
+#
+# Format:
+# pattern  @username @org/team-name
+#
+# See: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owners for everything in the repo
+# Unless a later match takes precedence, these users will be requested for review
+* @piergiorgio-vagnozzi
+
+###############################
+# Backend Code
+###############################
+
+# Backend shared code
+/src/backend/shared/ @piergiorgio-vagnozzi
+
+# Backend plugins
+/src/backend/plugins/ @piergiorgio-vagnozzi
+
+# Backend services
+/src/backend/services/ @piergiorgio-vagnozzi
+
+###############################
+# Frontend Code
+###############################
+
+# Frontend shared code
+/src/frontend/shared/ @piergiorgio-vagnozzi
+
+# CLI application
+/src/frontend/cli/ @piergiorgio-vagnozzi
+
+# GUI applications
+/src/frontend/gui/DevBuddy.GUI.Blazor/ @piergiorgio-vagnozzi
+/src/frontend/gui/DevBuddy.GUI.MAUI/ @piergiorgio-vagnozzi
+
+# Frontend plugins
+/src/frontend/plugins/ @piergiorgio-vagnozzi
+
+###############################
+# Shared Code
+###############################
+
+# Core shared libraries
+/src/shared/DevBuddy.Shared.Core/ @piergiorgio-vagnozzi
+/src/shared/DevBuddy.Shared.Plugin/ @piergiorgio-vagnozzi
+/src/shared/DevBuddy.Shared.Storage/ @piergiorgio-vagnozzi
+/src/shared/DevBuddy.Shared.Localization/ @piergiorgio-vagnozzi
+/src/shared/DevBuddy.Shared.Components/ @piergiorgio-vagnozzi
+
+###############################
+# Tests
+###############################
+
+# Test files require review from code owners
+/test/ @piergiorgio-vagnozzi
+
+###############################
+# Documentation
+###############################
+
+# Documentation files
+*.md @piergiorgio-vagnozzi
+/docs/ @piergiorgio-vagnozzi
+
+# Contribution guidelines
+/CONTRIBUTING.md @piergiorgio-vagnozzi
+/CODE_OF_CONDUCT.md @piergiorgio-vagnozzi
+
+###############################
+# Configuration Files
+###############################
+
+# CI/CD workflows
+/.github/workflows/ @piergiorgio-vagnozzi
+
+# GitHub configuration
+/.github/ @piergiorgio-vagnozzi
+
+# Build scripts
+/build.ps1 @piergiorgio-vagnozzi
+/build/ @piergiorgio-vagnozzi
+
+# Solution and project files
+*.sln @piergiorgio-vagnozzi
+*.csproj @piergiorgio-vagnozzi
+
+# NuGet configuration
+/nuget.config @piergiorgio-vagnozzi
+
+# Git configuration
+/.gitignore @piergiorgio-vagnozzi
+/.gitattributes @piergiorgio-vagnozzi
+
+# EditorConfig
+/.editorconfig @piergiorgio-vagnozzi
+
+###############################
+# Security
+###############################
+
+# Security policy
+/SECURITY.md @piergiorgio-vagnozzi
+
+# Security-related code changes
+**/Security/** @piergiorgio-vagnozzi
+**/Auth/** @piergiorgio-vagnozzi
+
+###############################
+# Dependencies
+###############################
+
+# Package lock files
+**/packages.lock.json @piergiorgio-vagnozzi
+
+###############################
+# Plugin Development
+###############################
+
+# Plugin SDK
+/src/shared/DevBuddy.Shared.Plugin/ @piergiorgio-vagnozzi
+
+# Plugin templates
+/plugins/templates/ @piergiorgio-vagnozzi
+
+# Plugin samples
+/plugins/samples/ @piergiorgio-vagnozzi
+
+###############################
+# Localization
+###############################
+
+# Resource files
+**/*.resx @piergiorgio-vagnozzi
+
+# Localization framework
+/src/shared/DevBuddy.Shared.Localization/ @piergiorgio-vagnozzi
